@@ -15,7 +15,7 @@ let package = Package(
         .binaryTarget(
             name: "xz_ios",
             url: "https://github.com/kitknox/xz_ios-rootshell/releases/download/v0.1.0/xz_ios.xcframework.zip",
-            checksum: "40f364225ee0b249941a9ccee9ad4eb8c5bfc99728e88d6aa372fbe585e5f492"
+            checksum: "5dca5bfc5c38fed0829a1c3a580567b888d1fd21fc06f2145423f3177452230b"
         ),
     ]
 )
