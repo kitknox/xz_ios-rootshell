@@ -126,10 +126,11 @@ func minVersionFlag(for platform: PlatformConfig, arch: String) -> String {
 
 func findIosSystemFramework(for platform: PlatformConfig) -> String? {
     let sourceRoot = FileManager.default.currentDirectoryPath
-    let iosSystemRoot = URL(fileURLWithPath: sourceRoot)
-        .deletingLastPathComponent()
-        .appendingPathComponent("ios_system")
-        .path
+    let iosSystemRoot = ProcessInfo.processInfo.environment["IOS_SYSTEM_SOURCE_DIR"]
+        ?? URL(fileURLWithPath: sourceRoot)
+            .deletingLastPathComponent()
+            .appendingPathComponent("ios_system")
+            .path
 
     let xcframeworkPath = "\(iosSystemRoot)/.build/ios_system/ios_system.xcframework"
     let slicePath = "\(xcframeworkPath)/\(platform.iosSystemSlice)"
@@ -145,10 +146,11 @@ func findIosSystemFramework(for platform: PlatformConfig) -> String? {
 /// Path to the upstream xz source checkout (for liblzma headers and CMake build)
 let xzSourcePath: String = {
     let sourceRoot = FileManager.default.currentDirectoryPath
-    return URL(fileURLWithPath: sourceRoot)
-        .deletingLastPathComponent()
-        .appendingPathComponent("xz")
-        .path
+    return ProcessInfo.processInfo.environment["XZ_SOURCE_DIR"]
+        ?? URL(fileURLWithPath: sourceRoot)
+            .deletingLastPathComponent()
+            .appendingPathComponent("xz")
+            .path
 }()
 
 /// Path to our patched xz tool sources
