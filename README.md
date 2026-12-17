@@ -17,14 +17,14 @@ must also link and embed a compatible ios_system product.
 
 ## Swift Package Manager
 
-Add this repository with an exact dependency on `0.1.0`, then link the `xz_ios`
+Add this repository with an exact dependency on `0.1.1`, then link the `xz_ios`
 product. The package downloads the public `xz_ios.xcframework.zip` release
 asset.
 
 ```swift
 .package(
     url: "https://github.com/kitknox/xz_ios-rootshell.git",
-    exact: "0.1.0"
+    exact: "0.1.1"
 )
 ```
 
@@ -35,7 +35,7 @@ repository at the pinned versions, build ios_system, and then build xz:
 
 ```bash
 git -C ../xz checkout v5.7.1alpha
-git -C ../ios_system checkout v0.1.0
+git -C ../ios_system checkout v0.1.4
 cd ../ios_system
 swift run --package-path xcfs build ios_system
 cd ../xz_ios
@@ -49,7 +49,7 @@ under the ignored `.build` directory.
 Release maintainers publish a clean, audited build with:
 
 ```bash
-./scripts/release-rootshell.sh v0.1.0
+./scripts/release-rootshell.sh vMAJOR.MINOR.PATCH
 ```
 
 The release script uses detached worktrees at the pinned xz and ios_system

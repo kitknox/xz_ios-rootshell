@@ -57,7 +57,7 @@ for repo in "$ios_system_repo" "$xz_repo"; do
     }
 done
 
-ios_system_revision="$(git -C "$ios_system_repo" rev-parse 'v0.1.0^{commit}')"
+ios_system_revision="$(git -C "$ios_system_repo" rev-parse 'v0.1.4^{commit}')"
 xz_revision="$(git -C "$xz_repo" rev-parse 'v5.7.1alpha^{commit}')"
 [[ "$xz_revision" == "$expected_xz_revision" ]] || {
     echo "error: v5.7.1alpha resolved to unexpected revision: $xz_revision" >&2
