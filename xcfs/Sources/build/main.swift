@@ -378,7 +378,7 @@ func createFrameworkBundle(
             <key>CFBundlePackageType</key>
             <string>FMWK</string>
             <key>CFBundleShortVersionString</key>
-            <string>5.7.1</string>
+            <string>5.8.5</string>
             <key>CFBundleSupportedPlatforms</key>
             <array>
                 <string>\(platform.supportedPlatformKey)</string>
@@ -568,7 +568,7 @@ let releaseNotes = """
 
     ## Build Info
 
-    - xz version: 5.7.1alpha
+    - xz version: 5.8.5
     - liblzma built from upstream xz source via CMake
     - xz tool sources patched for __thread + ios_system integration
 

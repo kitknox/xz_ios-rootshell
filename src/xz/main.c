@@ -79,11 +79,7 @@ read_name(const args_info *args)
 	#define name rn_name
 	#define size rn_size
 
-	// Allocate the initial buffer. This is never freed, since after it
-	// is no longer needed, the program exits very soon. It is safe to
-	// use xmalloc() and xrealloc() in this function, because while
-	// executing this function, no files are open for writing, and thus
-	// there's no need to cleanup anything before exiting.
+	// Reuse this buffer until the filename list ends.
 	if (name == NULL)
 		name = xmalloc(size);
 
@@ -97,13 +93,15 @@ read_name(const args_info *args)
 		if (ferror(args->files_file)) {
 			// Take care of EINTR since we have established
 			// the signal handlers already.
-			if (errno == EINTR)
+			if (errno == EINTR) {
+				clearerr(args->files_file);
 				continue;
+			}
 
 			message_error(_("%s: Error reading filenames: %s"),
 				tuklib_mask_nonprint(args->files_name),
 				strerror(errno));
-			return NULL;
+			break;
 		}
 
 		if (feof(args->files_file)) {
@@ -113,7 +111,7 @@ read_name(const args_info *args)
 						tuklib_mask_nonprint(
 							args->files_name));
 
-			return NULL;
+			break;
 		}
 
 		if (c == args->files_delim) {
@@ -139,7 +137,7 @@ read_name(const args_info *args)
 					"of '--files'?"),
 					tuklib_mask_nonprint(
 						args->files_name));
-			return NULL;
+			break;
 		}
 
 		name[pos++] = c;
@@ -148,11 +146,23 @@ read_name(const args_info *args)
 		// at least for one character to allow terminating the string
 		// with '\0'.
 		if (pos == size) {
+			// Prevent an integer overflow. This is only possible
+			// if allocating SIZE_MAX / 2 + 1 bytes has already
+			// succeeded.
+			//
+			// Use ENOMEM to for the error message to avoid adding
+			// a translatable string that will (almost) never be
+			// displayed in practice.
+			if (size > SIZE_MAX / 2)
+				message_fatal("%s", strerror(ENOMEM));
+
 			size *= 2;
 			name = xrealloc(name, size);
 		}
 	}
 
+	free(name);
+	name = NULL;
 	return NULL;
 	#undef name
 	#undef size
@@ -185,7 +195,9 @@ main(int argc, char **argv)
 	// Reset main.c locals
 	exit_status = E_SUCCESS;
 	no_warn = false;
-	if (rn_name != NULL) { free(rn_name); rn_name = NULL; rn_size = 256; }
+	free(rn_name);
+	rn_name = NULL;
+	rn_size = 256;
 	// Reset all modules
 	coder_ios_reset();
 	args_ios_reset();
@@ -373,8 +385,10 @@ main(int argc, char **argv)
 			run(name);
 		}
 
-		if (args.files_name != stdin_filename)
+		if (args.files_name != stdin_filename) {
 			(void)fclose(args.files_file);
+			free(args.files_name);
+		}
 	}
 
 #ifdef HAVE_DECODERS

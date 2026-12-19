@@ -30,8 +30,8 @@ static __thread volatile sig_atomic_t exit_signal = 0;
 static volatile sig_atomic_t exit_signal = 0;
 #endif
 
-/// Mask of signals for which we have established a signal handler to set
-/// user_abort to true.
+/// Mask of the signals for which we have established a signal handler.
+/// These signals are blocked when a signal handler runs.
 #if TARGET_OS_IPHONE
 static __thread sigset_t hooked_signals;
 #else
@@ -107,7 +107,7 @@ signals_init(void)
 	// from system headers on Solaris.
 	struct sigaction my_sa;
 
-	// All the signals that we handle we also blocked while the signal
+	// All the signals that we handle are blocked while the signal
 	// handler runs.
 	my_sa.sa_mask = hooked_signals;
 

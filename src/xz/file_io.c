@@ -104,6 +104,7 @@ typedef enum {
 } io_wait_ret;
 
 
+#ifndef TUKLIB_DOSLIKE
 /// If true, try to create sparse files when decompressing.
 #if TARGET_OS_IPHONE
 static __thread bool try_sparse = true;
@@ -111,7 +112,6 @@ static __thread bool try_sparse = true;
 static bool try_sparse = true;
 #endif
 
-#ifndef TUKLIB_DOSLIKE
 /// File status flags of standard input. This is used by io_open_src()
 /// and io_close_src().
 #if TARGET_OS_IPHONE
@@ -209,7 +209,9 @@ io_write_to_user_abort_pipe(void)
 extern void
 io_no_sparse(void)
 {
+#ifndef TUKLIB_DOSLIKE
 	try_sparse = false;
+#endif
 	return;
 }
 
@@ -395,14 +397,15 @@ io_copy_attrs(const file_pair *pair)
 	// Copy the timestamps. We have several possible ways to do this, of
 	// which some are better in both security and precision.
 	//
-	// First, get the nanosecond part of the timestamps. As of writing,
-	// it's not standardized by POSIX, and there are several names for
-	// the same thing in struct stat.
+	// First, get the nanosecond part of the timestamps. It was
+	// standardized in POSIX.1-2008. Older systems use various
+	// names for the same thing in struct stat. Of those, old
+	// GNU and BSD names are still supported.
 	long atime_nsec;
 	long mtime_nsec;
 
 #	if defined(HAVE_STRUCT_STAT_ST_ATIM_TV_NSEC)
-	// GNU and Solaris
+	// POSIX.1-2008, GNU, and Solaris
 	atime_nsec = pair->src_st.st_atim.tv_nsec;
 	mtime_nsec = pair->src_st.st_mtim.tv_nsec;
 
@@ -516,8 +519,9 @@ io_sync_dest(file_pair *pair)
 		return true;
 	}
 
-#if !defined(TUKLIB_DOSLIKE) && !defined(_AIX)
+#if !defined(TUKLIB_DOSLIKE) && !defined(_AIX) && !defined(__QNX__)
 	// On AIX, this would fail with EBADF.
+        // On QNX, this would fail with EINVAL.
 	if (fsync(pair->dir_fd)) {
 		message_error(_("%s: Synchronizing the directory of "
 				"the file failed: %s"),
