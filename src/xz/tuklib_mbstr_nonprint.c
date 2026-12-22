@@ -157,6 +157,10 @@ tuklib_mask_nonprint_r(const char *str, char **mem)
 extern const char *
 tuklib_mask_nonprint(const char *str)
 {
+#if TARGET_OS_IPHONE
+	static __thread char *mem = NULL;
+#else
 	static char *mem = NULL;
+#endif
 	return tuklib_mask_nonprint_r(str, &mem);
 }

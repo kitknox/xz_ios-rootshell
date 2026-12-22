@@ -46,4 +46,7 @@ extern void suffix_ios_reset(void);
 extern void util_ios_reset(void);
 extern void list_ios_reset(void);
 
+// Closes the per-run abort pipe; a pthread cleanup handler
+extern void io_ios_cleanup(void *arg);
+
 #endif // XZ_IOS_SETUP_H

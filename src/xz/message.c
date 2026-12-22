@@ -349,7 +349,11 @@ progress_percentage(uint64_t in_pos)
 			* 99.9;
 
 	// Use big enough buffer to hold e.g. a multibyte decimal point.
+#if TARGET_OS_IPHONE
+	static __thread char buf[16];
+#else
 	static char buf[16];
+#endif
 	snprintf(buf, sizeof(buf), "%.1f %%", percentage);
 
 	return buf;
@@ -362,7 +366,11 @@ static const char *
 progress_sizes(uint64_t compressed_pos, uint64_t uncompressed_pos, bool final)
 {
 	// Use big enough buffer to hold e.g. a multibyte thousand separators.
+#if TARGET_OS_IPHONE
+	static __thread char buf[128];
+#else
 	static char buf[128];
+#endif
 	char *pos = buf;
 	size_t left = sizeof(buf);
 
@@ -424,7 +432,11 @@ progress_speed(uint64_t uncompressed_pos, uint64_t elapsed)
 	//  - 99 KiB/s
 	//  - 999 KiB/s
 	// Use big enough buffer to hold e.g. a multibyte decimal point.
+#if TARGET_OS_IPHONE
+	static __thread char buf[16];
+#else
 	static char buf[16];
+#endif
 	snprintf(buf, sizeof(buf), "%.*f %ciB/s",
 			speed > 9.9 ? 0 : 1, speed, unit[unit_index]);
 	return buf;
@@ -437,7 +449,11 @@ static const char *
 progress_time(uint64_t mseconds)
 {
 	// 9999 hours = 416 days
+#if TARGET_OS_IPHONE
+	static __thread char buf[sizeof("9999:59:59")];
+#else
 	static char buf[sizeof("9999:59:59")];
+#endif
 
 	// 32-bit variable is enough for elapsed time (136 years).
 	uint32_t seconds = (uint32_t)(mseconds / 1000);
@@ -489,7 +505,11 @@ progress_remaining(uint64_t in_pos, uint64_t elapsed)
 	if (remaining < 1)
 		remaining = 1;
 
+#if TARGET_OS_IPHONE
+	static __thread char buf[sizeof("9 h 55 min")];
+#else
 	static char buf[sizeof("9 h 55 min")];
+#endif
 
 	// Select appropriate precision for the estimated remaining time.
 	if (remaining <= 10) {

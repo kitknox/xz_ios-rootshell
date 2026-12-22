@@ -107,7 +107,11 @@ static int colon_strs_fw[ARRAY_SIZE(colon_strs)];
 
 
 /// Column headings
+#if TARGET_OS_IPHONE
+static __thread struct {
+#else
 static struct {
+#endif
 	/// Table column heading string
 	const char *str;
 
@@ -208,7 +212,11 @@ static char check_value[2 * LZMA_CHECK_SIZE_MAX + 1];
 /// Totals that are displayed if there was more than one file.
 /// The "files" counter is also used in print_info_adv() to show
 /// the file number.
+#if TARGET_OS_IPHONE
+static __thread struct {
+#else
 static struct {
+#endif
 	uint64_t files;
 	uint64_t streams;
 	uint64_t blocks;
@@ -328,7 +336,11 @@ init_field_widths(void)
 static const char *
 xz_ver_to_str(uint32_t ver)
 {
+#if TARGET_OS_IPHONE
+	static __thread char buf[32];
+#else
 	static char buf[32];
+#endif
 
 	unsigned int major = ver / 10000000U;
 	ver -= major * 10000000U;
@@ -701,7 +713,11 @@ get_ratio(uint64_t compressed_size, uint64_t uncompressed_size)
 	if (ratio > 9.999)
 		return "---";
 
+#if TARGET_OS_IPHONE
+	static __thread char buf[16];
+#else
 	static char buf[16];
+#endif
 	snprintf(buf, sizeof(buf), "%.3f", ratio);
 	return buf;
 }

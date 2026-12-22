@@ -908,7 +908,13 @@ args_parse(args_info *args, int argc, char **argv)
 	if (argv[optind] == NULL && args->files_name == NULL) {
 		// We don't modify or free() the "-" constant. The caller
 		// modifies this so don't make the struct itself const.
+#if TARGET_OS_IPHONE
+		static __thread char *names_stdin[2] = { (char *)"-", NULL };
+		// xz_run() replaces "-" in place, so restore it for each run.
+		names_stdin[0] = (char *)"-";
+#else
 		static char *names_stdin[2] = { (char *)"-", NULL };
+#endif
 		args->arg_names = names_stdin;
 		args->arg_count = 1;
 	} else {

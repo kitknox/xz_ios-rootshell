@@ -135,7 +135,7 @@ static bool restore_stdout_flags = false;
 /// Self-pipe used together with the user_abort variable to avoid
 /// race conditions with signal handling.
 #if TARGET_OS_IPHONE
-static __thread int user_abort_pipe[2];
+static __thread int user_abort_pipe[2] = { -1, -1 };
 #else
 static int user_abort_pipe[2];
 #endif
@@ -203,6 +203,23 @@ io_write_to_user_abort_pipe(void)
 	(void)ret;
 	return;
 }
+
+
+#if TARGET_OS_IPHONE
+extern void
+io_ios_cleanup(void *arg)
+{
+	(void)arg;
+
+	// Clear each fd first: a signal handler may still write to the pipe.
+	for (unsigned i = 0; i < 2; ++i) {
+		const int fd = user_abort_pipe[i];
+		user_abort_pipe[i] = -1;
+		if (fd != -1)
+			(void)close(fd);
+	}
+}
+#endif
 #endif
 
 
@@ -790,8 +807,13 @@ io_open_src(const char *src_name)
 	}
 
 	// Since we have only one file open at a time, we can use
-	// a statically allocated structure.
+	// a statically allocated structure. On iOS each thread runs its
+	// own xz, so the structure is per thread.
+#if TARGET_OS_IPHONE
+	static __thread file_pair pair;
+#else
 	static file_pair pair;
+#endif
 
 	// This implicitly also initializes src_st.st_size to zero
 	// which is expected to be <= 0 by default. fstat() isn't

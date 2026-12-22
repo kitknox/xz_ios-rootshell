@@ -404,7 +404,11 @@ coder_set_compression_settings(void)
 #endif
 
 	// Options for LZMA1 or LZMA2 in case we are using a preset.
+#if TARGET_OS_IPHONE
+	static __thread lzma_options_lzma opt_lzma;
+#else
 	static lzma_options_lzma opt_lzma;
+#endif
 
 	// The first filter in the chains[] array is for the default
 	// filter chain.

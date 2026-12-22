@@ -11,6 +11,9 @@
 
 #include "private.h"
 #include <ctype.h>
+#if TARGET_OS_IPHONE
+#	include <pthread.h>
+#endif
 
 
 /// Exit status to use. This can be changed with set_exit_status().
@@ -175,8 +178,8 @@ __thread int xz_ios_exit_status;
 #endif
 
 #if TARGET_OS_IPHONE
-int
-xz_main(int argc, char **argv)
+static int
+xz_run(int argc, char **argv)
 #else
 int
 main(int argc, char **argv)
@@ -437,3 +440,19 @@ main(int argc, char **argv)
 	tuklib_exit((int)es, E_ERROR, message_verbosity_get() != V_SILENT);
 #endif
 }
+
+
+#if TARGET_OS_IPHONE
+int
+xz_main(int argc, char **argv)
+{
+	int status;
+
+	// The handler also runs if the command thread is cancelled.
+	pthread_cleanup_push(io_ios_cleanup, NULL);
+	status = xz_run(argc, argv);
+	pthread_cleanup_pop(1);
+
+	return status;
+}
+#endif

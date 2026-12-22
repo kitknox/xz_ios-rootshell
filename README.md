@@ -17,14 +17,14 @@ must also link and embed a compatible ios_system product.
 
 ## Swift Package Manager
 
-Add this repository with an exact dependency on `0.1.2`, then link the `xz_ios`
+Add this repository with an exact dependency on `0.1.3`, then link the `xz_ios`
 product. The package downloads the public `xz_ios.xcframework.zip` release
 asset.
 
 ```swift
 .package(
     url: "https://github.com/kitknox/xz_ios-rootshell.git",
-    exact: "0.1.2"
+    exact: "0.1.3"
 )
 ```
 
